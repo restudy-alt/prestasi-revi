@@ -2,12 +2,12 @@
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prestasi Muhammad Revi Satria</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Plus+Jakarta+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f6ff;--card:#fff;--ink:#17204a;--mute:#5d678f;--blue:#3451e0;--pink:#ff6f91;--gold:#ffd166;--line:#dbe2fb}
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--ink)}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 'Inter',sans-serif;background:var(--bg);color:var(--ink)}
 header{background:linear-gradient(120deg,var(--blue),#7a5cf0 55%,var(--pink));color:#fff;padding:64px 20px 90px;text-align:center}
-h1{font:700 clamp(34px,7vw,64px)/1.1 'Fraunces',serif;margin:0 auto;max-width:14em}
+h1{font:700 clamp(34px,7vw,64px)/1.1 'Inter',sans-serif;margin:0 auto;max-width:14em}
 #info{display:inline-block;background:var(--gold);color:var(--ink);padding:6px 18px;border-radius:99px;font-weight:700}
 main{max-width:1060px;margin:-48px auto 40px;padding:0 16px}
 details{background:var(--card);border-radius:20px;padding:18px 22px;box-shadow:0 14px 40px #3451e026}
@@ -22,13 +22,13 @@ button{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:70
 table,tbody{display:block}thead{display:none}
 tbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px;margin-top:24px}
 tr{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;background:var(--card);border-radius:20px;padding:14px;box-shadow:0 8px 24px #17204a14}
-td{color:var(--mute);font-size:13px}
+td{color:var(--mute);font-size:14px}
 td:nth-child(1){order:9;width:100%;border-top:1px solid var(--line);padding-top:8px}
 td:nth-child(1)::after{content:"Masukkan ke PDF"}
 td:nth-child(2){display:none}
 td:nth-child(9){order:-1;width:100%;height:180px;display:grid;place-items:center;background:var(--bg);border-radius:12px;overflow:hidden}
 td:nth-child(9) a,td:nth-child(9) img{display:block;width:100%;height:180px;object-fit:cover}
-td:nth-child(3){width:100%;color:var(--ink);font:700 20px/1.3 'Fraunces',serif}
+td:nth-child(3){width:100%;color:var(--ink);font:700 20px/1.3 'Inter',sans-serif}
 td:nth-child(4){background:var(--gold);color:var(--ink);font-weight:700;border-radius:99px;padding:3px 12px}
 td:nth-child(5){order:1;width:100%}
 td:nth-child(n+6):nth-child(-n+8){order:2;border:1px solid var(--line);border-radius:99px;padding:2px 10px}
@@ -36,7 +36,8 @@ tr td[colspan]{display:block;width:100%;order:0;border:0;text-align:center;font-
 tr td[colspan]::after{content:none}
 .star{color:#e8a100;font-size:16px}
 tr.grup{grid-column:1/-1;background:none;box-shadow:none;padding:8px 0 0}
-tr.grup td[colspan]{text-align:left;font:700 26px 'Fraunces',serif;color:var(--blue);border-bottom:3px solid var(--gold)}
+tr.grup td[colspan]{text-align:left;font:700 26px 'Inter',sans-serif;color:var(--blue);border-bottom:3px solid var(--gold)}
+.hapus{float:right;background:none;border:1px solid #d6336c;color:#d6336c;padding:2px 12px;font-size:14px}
 </style></head><body>
 <header><div><h1>Prestasi Muhammad Revi Satria</h1><p id="info">Memuat data…</p></div></header>
 <main>
@@ -77,7 +78,7 @@ $('#cols').innerHTML=Object.entries(KOLOM).map(([k,v])=>`<label><input type="che
 f.nama.oninput=()=>{const m=KATA.find(k=>k[1].test(f.nama.value));f.bidang.value=m?m[0]:'Lainnya'};
 const tampil=()=>data.filter(d=>(!$('#fb').value||d.bidang==$('#fb').value)&&(!$('#ft').value||d.tahun==$('#ft').value)).sort((a,b)=>urut(a,b)||grup(a).localeCompare(grup(b))||a.tahun-b.tahun);
 function render(){
- $('#tb').innerHTML=tampil().map((d,i,a)=>(i&&grup(a[i-1])==grup(d)?'':`<tr class="grup"><td colspan="9">${esc(grup(d))}</td></tr>`)+`<tr><td><input type="checkbox" data-id="${esc(d.id)}" ${pilih.has(d.id)?'checked':''}></td><td>${i+1}</td>${['nama','juara','penyelenggara','tingkat','bidang','tahun'].map(k=>`<td>${esc(d[k])}${k=='tingkat'&&BINTANG[d[k]]?' <b class="star">'+'★'.repeat(BINTANG[d[k]])+'</b>':''}</td>`).join('')}<td>${d.foto?`<a target="_blank" href="https://drive.google.com/file/d/${esc(d.foto)}/view"><img alt="Piagam" src="https://drive.google.com/thumbnail?id=${esc(d.foto)}&sz=w600"></a>`:'-'}</td></tr>`).join('')||'<tr><td colspan="9">Belum ada prestasi untuk ditampilkan.</td></tr>';
+ $('#tb').innerHTML=tampil().map((d,i,a)=>(i&&grup(a[i-1])==grup(d)?'':`<tr class="grup"><td colspan="9">${esc(grup(d))}</td></tr>`)+`<tr><td><input type="checkbox" data-id="${esc(d.id)}" ${pilih.has(d.id)?'checked':''}><button type="button" class="hapus" data-hapus="${esc(d.id)}">Hapus</button></td><td>${i+1}</td>${['nama','juara','penyelenggara','tingkat','bidang','tahun'].map(k=>`<td>${esc(d[k])}${k=='tingkat'&&BINTANG[d[k]]?' <b class="star">'+'★'.repeat(BINTANG[d[k]])+'</b>':''}</td>`).join('')}<td>${d.foto?`<a target="_blank" href="https://drive.google.com/file/d/${esc(d.foto)}/view"><img alt="Piagam" src="https://drive.google.com/thumbnail?id=${esc(d.foto)}&sz=w600"></a>`:'-'}</td></tr>`).join('')||'<tr><td colspan="9">Belum ada prestasi untuk ditampilkan.</td></tr>';
 }
 async function muat(){
  try{data=await (await fetch(API)).json();
@@ -86,6 +87,17 @@ async function muat(){
  }catch(e){$('#info').textContent='Gagal memuat. Periksa URL Apps Script.'}
 }
 $('#tb').onchange=e=>pilih[e.target.checked?'add':'delete'](e.target.dataset.id);
+$('#tb').onclick=async e=>{
+ const id=e.target.dataset.hapus;if(!id)return;
+ const d=data.find(x=>x.id==id);
+ const pin=prompt('Hapus "'+d.nama+'"? Masukkan PIN untuk menghapus.');
+ if(!pin)return;
+ e.target.disabled=true;
+ try{
+  const h=await (await fetch(API,{method:'POST',body:JSON.stringify({aksi:'hapus',id,pin})})).json();
+  if(h.error)throw h.error;pilih.delete(id);await muat();
+ }catch(err){e.target.disabled=false;alert('Gagal menghapus: '+err)}
+};
 $('#fb').onchange=$('#ft').onchange=render;
 $('#all').onclick=()=>{const v=tampil(),semua=v.every(d=>pilih.has(d.id));v.forEach(d=>pilih[semua?'delete':'add'](d.id));render()};
 f.onsubmit=async e=>{
