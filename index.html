@@ -53,12 +53,13 @@ tr.grup td[colspan]{text-align:left;font:700 26px 'Inter',sans-serif;color:var(-
 <button>Simpan prestasi</button>
 </form></details>
 <div class="bar"><select id="fb"></select><select id="ft"></select>
-<button id="all">Pilih / batal semua</button><button id="pdf">Download PDF</button></div>
+<button id="all">Pilih / batal semua</button><button id="pdf">Download rekap (tabel)</button><button id="piagam">Download piagam saja</button></div>
 <div class="bar">Kolom PDF: <span id="cols"></span></div>
 <div class="wrap"><table><thead><tr><th>Pilih</th><th>No</th><th>Prestasi</th><th>Juara</th><th>Penyelenggara</th><th>Tingkat</th><th>Bidang</th><th>Tahun</th><th>Piagam</th></tr></thead><tbody id="tb"></tbody></table></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script>
 const API='https://script.google.com/macros/s/AKfycbwHk9B7iAPw0xZuWSs1BurOc7sZGabv2dzwcKIzJzuEAt5XWm8I3m_c0bnPmraO9Y6Wzw/exec';
 const BIDANG=['Sains','Riset & Inovasi','Seni & Budaya','Olahraga','Bahasa & Literasi','Keagamaan','Lainnya'];
@@ -146,5 +147,42 @@ f.sekolah.onchange=()=>{
 };
 f.onreset=()=>setTimeout(isiSekolah);
 isiSekolah();
+async function keJpg(blob){
+ const url=URL.createObjectURL(blob),img=new Image();img.src=url;await img.decode();
+ const s=Math.min(1,2400/Math.max(img.width,img.height)),c=document.createElement('canvas');
+ c.width=img.width*s;c.height=img.height*s;
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+ URL.revokeObjectURL(url);return c.toDataURL('image/jpeg',.9);
+}
+$('#piagam').onclick=async e=>{
+ const rows=data.filter(d=>pilih.has(d.id)&&d.foto).sort((a,b)=>urut(a,b)||grup(a).localeCompare(grup(b))||a.tahun-b.tahun);
+ if(!rows.length)return alert('Pilih minimal satu prestasi yang ada piagamnya');
+ const b=e.target,label=b.textContent,gagal=[];b.disabled=true;
+ const doc=await PDFLib.PDFDocument.create();
+ for(const [n,d] of rows.entries()){
+  b.textContent=`Menyiapkan ${n+1}/${rows.length}…`;
+  try{
+   const r=await (await fetch(API+'?foto='+encodeURIComponent(d.foto))).json();
+   if(!r.data)throw r.error;
+   const bytes=Uint8Array.from(atob(r.data),c=>c.charCodeAt(0));
+   if(r.type=='application/pdf'){
+    const src=await PDFLib.PDFDocument.load(bytes);
+    (await doc.copyPages(src,src.getPageIndices())).forEach(p=>doc.addPage(p));
+   }else{
+    const img=await doc.embedJpg(await keJpg(new Blob([bytes],{type:r.type})));
+    const [w,h]=img.width>img.height?[842,595]:[595,842];
+    const s=Math.min((w-40)/img.width,(h-40)/img.height),iw=img.width*s,ih=img.height*s;
+    doc.addPage([w,h]).drawImage(img,{x:(w-iw)/2,y:(h-ih)/2,width:iw,height:ih});
+   }
+  }catch(err){gagal.push(d.nama)}
+ }
+ if(doc.getPageCount()){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([await doc.save({addDefaultPage:false})],{type:'application/pdf'}));
+  a.download='piagam-prestasi.pdf';a.click();
+ }
+ if(gagal.length)alert('Piagam yang gagal diambil: '+gagal.join(', '));
+ b.disabled=false;b.textContent=label;
+};
 muat();setInterval(muat,15000);
 </script></body></html>
